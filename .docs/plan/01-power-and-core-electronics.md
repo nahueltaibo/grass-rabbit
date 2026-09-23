@@ -11,9 +11,7 @@ Depends on: nothing. Runs in parallel with [00](00-chassis-redesign.md).
 | Part | Qty | Have | Notes |
 |---|---|---|---|
 | ESP32-S3 dev board (N16R8, dual USB-C) | 1 | buy | Pin notes in [hardware-bom.md](../hardware-bom.md) |
-| 18650 Li-ion cells | 3 in series (3S) | buy | Matches the 12 V gearmotors |
-| Cell holders, or a pre-built pack | 1 | buy | |
-| BMS matching the cell count, ≥20 A | 1 | buy | |
+| Ready-made 3S2P 18650 pack with BMS | 1 | buy | 12 V nominal, ~5–6 Ah, ≥15 A discharge, XT60. Buying checklist in [hardware-bom.md](../hardware-bom.md) |
 | Bench Li-ion charger for that cell count | 1 | buy | Until the dock exists in [07](07-charging-dock.md) |
 | Main switch | 1 | on hand | From the current build |
 | XT60 connector pair | 1 | on hand | From the current build |
@@ -23,7 +21,7 @@ Depends on: nothing. Runs in parallel with [00](00-chassis-redesign.md).
 
 ## Tasks
 
-- [ ] Assemble the Li-ion pack and BMS, verify over-discharge protection trips at a safe test current
+- [ ] Charge the pack fully on the bench charger, confirm ~12.6 V at full charge
 - [ ] Wire the main switch and fuse
 - [ ] Verify the 5 V logic rail holds under load, separate from the motor power rail
 - [ ] Flash minimal firmware to the ESP32-S3, confirm boot over USB serial
