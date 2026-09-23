@@ -88,10 +88,7 @@ Target: RC teleop across the lawn, blades off, then blades on.
 
 ### Phase 3 — Make it safe
 
-The blade motor gets its own hard-disabled path — software says go, hardware gets a veto.
-
 - Tilt and lift cutoff: an IMU for tilt, plus a lift switch or two on the chassis.
-- A physical e-stop that kills blade power independently of the MCU.
 - Blade motor current sensing to spot a jam or a stall.
 - A watchdog that stops both drive and blade if the control loop stalls.
 

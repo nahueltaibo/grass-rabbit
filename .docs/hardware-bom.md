@@ -2,7 +2,7 @@
 
 Spec and rationale for the electronics. What to buy, and when, lives in each stage's BOM section — start at the [plan index](plan/README.md). The mechanical BOM (bearings, fasteners, caster, blade) stays in `model/` per the project status doc.
 
-Everything here assumes DC brushed drive motors, which are already on hand.
+Everything here assumes brushed DC motors for both the wheels and the blade.
 
 ## Compute & connectivity
 
@@ -30,8 +30,9 @@ The BA's internal IMU is not usable as a tilt sensor. The datasheet marks its ra
 
 | Part | Spec | Qty | Notes |
 |---|---|---|---|
-| BTS7960 H-bridge module | 43 A, brushed DC | 1 per motor (2 drive, +1 blade if brushed) | One module drives one motor. 3.3 V logic inputs usually work, confirm on your board. |
+| BTS7960 H-bridge module | 43 A, brushed DC | 3 (2 drive + 1 blade) | One module drives one motor. 3.3 V logic inputs usually work, confirm on your board. |
 | JGB37-520 gearmotor with Hall encoder | 12 V, 37 mm metal gearbox, quadrature encoder (~11 pulses per channel at the motor shaft) | 2 | Same Ø31 mm six-hole pattern as the old motor pocket. Pick the no-load rpm from the wheel diameter: ~70 rpm at Ø160 mm, ~90 rpm at Ø130 mm. Want ≥4 kg·cm rated torque at that speed. Power the encoder from 3.3 V. The ESP32-S3's pulse counters read it in hardware. Move to a JGB37-545 if the robot ends up heavier than ~3 kg. |
+| 775-class brushed DC motor | 12 V, ~5,000–7,000 rpm no-load, ≥60 W continuous | 1 | Blade motor. Loaded speed lands around 4,000–5,500 rpm, so no gearbox. No-load rpm and current vary by winding, so read the listing. Put a 0.1 µF ceramic across its terminals like the wheel motors. |
 
 **LC29H WHEELTICK.** The BA has one wheel-tick input for a whole vehicle, and this robot has two wheels. Feeding it means the ESP32-S3 synthesizes a speed pulse train from the average of both wheels. The DR application note that defines the pulse scaling isn't in `datasheets/`. Treat it as an optional experiment in iteration 04, not a dependency.
 
@@ -40,10 +41,9 @@ The BA's internal IMU is not usable as a tilt sensor. The datasheet marks its ra
 | Part | Spec | Qty | Notes |
 |---|---|---|---|
 | MPU-6050 (GY-521) | 6-axis accel + gyro, I2C | 1 | Roughly $2–3. Pitch/roll from a complementary or Madgwick filter is enough for a tilt cutoff. |
-| Ball tilt switch | Mechanical, normally closed | 1 | Roughly $1. Wired into the e-stop chain so tilt kills the blade with no MCU involved. |
 | Microswitch bumpers | Existing hardware | 2 | Already on the robot. |
 | INA226 current sensor | I2C, blade motor line | 1 | Jam/stall detection. |
-| E-stop button + relay | NC mushroom button, 30 A automotive relay | 1 each | Blade line only, independent of MCU state. |
+| E-stop button | NC mushroom button, read by the ESP32-S3 as an input | 1 | Software e-stop: drops drive and blade PWM. The main power switch is the only hardware cut. |
 
 Cheaper-than-BNO085 IMU options, cheapest first: MPU-6050 (~$2–3), BMI270 or ICM-42688-P breakout (~$6–10, lower gyro noise), BNO055 (~$15+, onboard fusion). Heading has no magnetometer on any of these, so yaw comes from RTK course-over-ground plus gyro between fixes.
 
@@ -51,8 +51,7 @@ Cheaper-than-BNO085 IMU options, cheapest first: MPU-6050 (~$2–3), BMI270 or I
 
 | Part | Spec | Qty | Notes |
 |---|---|---|---|
-| 18650 Li-ion pack | 3S, matches the 12 V gearmotors | 1 | Li-ion over LiPo for unattended daily charging safety. |
-| BMS | Charge-current limiting, matched to pack | 1 | |
+| Ready-made 3S2P 18650 pack with BMS | 12 V nominal (9–12.6 V), ~5–6 Ah, ≥15 A continuous discharge, XT60, charges through the discharge terminals | 1 | Li-ion over LiPo for unattended daily charging safety. Fits a ~55 × 37 × 66 mm box, ~270 g. Check for a named cell brand (Samsung 25R/30Q, LG MJ1/HG2) and a BMS with overcharge, over-discharge, over-current, short-circuit and balancing. A real 18650 holds at most ~3.5 Ah, so a 3S2P claiming much over 7 Ah is lying. Step up to 3S3P (~100 Wh, ~400 g) for ~2 h runtime. |
 | Buck regulator | 5 V, ≥3 A, separate from motor power | 1 | Logic supply. |
 | Dock-side charge controller | CC/CV for the pack's cell count | 1 | Lives in the dock, not the robot. |
 
